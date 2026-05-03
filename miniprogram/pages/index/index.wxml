@@ -1,0 +1,78 @@
+<view class="container">
+
+  <view class="rules">
+    猜一个 1-3 字的中文词。每次猜测后会显示与谜底的<text class="strong">语义相似度</text>(0-100%)。无限次猜测,猜到 100% 就赢了。卡住可点 💡 提示。
+  </view>
+
+  <view wx:if="{{loading}}" class="banner banner-blue">
+    🌙 正在初始化…
+  </view>
+
+  <view wx:if="{{error}}" class="banner banner-red">
+    {{error}}
+  </view>
+
+  <view wx:if="{{solved}}" class="banner banner-green">
+    🎉 猜对了!共用 {{guesses.length}} 次{{hintCount > 0 ? '(其中 ' + hintCount + ' 次提示)' : ''}}。
+  </view>
+
+  <view class="input-row">
+    <input
+      class="guess-input"
+      placeholder="输入一个中文词…"
+      maxlength="10"
+      value="{{currentInput}}"
+      bindinput="onInput"
+      bindconfirm="onSubmit"
+      confirm-type="send"
+      disabled="{{solved || submitting}}"
+    />
+    <button
+      class="btn btn-primary"
+      bindtap="onSubmit"
+      disabled="{{solved || submitting || !currentInput}}"
+    >
+      {{submitting ? '…' : '猜'}}
+    </button>
+  </view>
+
+  <button
+    class="btn btn-hint"
+    bindtap="onHint"
+    disabled="{{solved || hintLoading}}"
+  >
+    {{hintLoading ? '💡 找提示中…' : '💡 给我一个提示'}}
+  </button>
+
+  <view class="stats">
+    <text>已猜 {{guesses.length}} 次{{hintCount > 0 ? ' · 💡 ' + hintCount : ''}}</text>
+    <text>最高相似度 <text class="strong mono">{{bestPctDisplay}}%</text></text>
+  </view>
+
+  <view class="reset-row">
+    <text class="link" bindtap="onReset">重置(换谜底)</text>
+  </view>
+
+  <view class="guess-list">
+    <view wx:if="{{sortedGuesses.length === 0}}" class="empty">
+      还没有猜过。开始吧 🎯
+    </view>
+    <view
+      wx:for="{{sortedGuesses}}"
+      wx:key="id"
+      class="guess-item {{item.id === latestId ? 'guess-latest' : ''}}"
+      style="background: linear-gradient(to right, rgba(245,158,11,0.18) 0%, rgba(245,158,11,0.18) {{item.similarity}}%, transparent {{item.similarity}}%, transparent 100%);"
+    >
+      <view class="guess-word">
+        <text wx:if="{{item.isHint}}" class="hint-badge">💡</text>
+        <text>{{item.word}}</text>
+      </view>
+      <text class="guess-pct mono">{{item.similarityDisplay}}%</text>
+    </view>
+  </view>
+
+  <view class="footer">
+    {{dictSize}} 词词库 · BAAI bge-large-zh-v1.5 在云端推理
+  </view>
+
+</view>

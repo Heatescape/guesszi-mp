@@ -1,0 +1,109 @@
+.rules {
+  font-size: 26rpx;
+  color: #a8a29e;
+  padding: 8rpx 4rpx;
+}
+.strong { color: #fafaf9; font-weight: 600; }
+.mono { font-family: "SF Mono", "Roboto Mono", "Courier New", monospace; }
+
+.banner {
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  font-size: 26rpx;
+}
+.banner-blue { background: rgba(30, 58, 138, 0.35); color: #bfdbfe; }
+.banner-red  { background: rgba(127, 29, 29, 0.35); color: #fecaca; }
+.banner-green {
+  background: rgba(20, 83, 45, 0.5);
+  color: #bbf7d0;
+  text-align: center;
+  font-weight: 600;
+}
+
+.input-row {
+  display: flex;
+  gap: 12rpx;
+  align-items: stretch;
+}
+.guess-input {
+  flex: 1;
+  padding: 22rpx 24rpx;
+  border-radius: 16rpx;
+  border: 2rpx solid #44403c;
+  background: #1c1917;
+  color: #fafaf9;
+  font-size: 32rpx;
+}
+
+.btn {
+  border-radius: 16rpx;
+  padding: 20rpx 32rpx;
+  font-size: 30rpx;
+  border: none;
+  font-weight: 500;
+}
+.btn[disabled] { opacity: 0.4; }
+.btn-primary {
+  background: #d97706;
+  color: #fff;
+  min-width: 120rpx;
+}
+.btn-hint {
+  width: 100%;
+  background: rgba(120, 53, 15, 0.4);
+  border: 2rpx solid #d97706;
+  color: #fcd34d;
+  font-size: 28rpx;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-between;
+  font-size: 24rpx;
+  color: #a8a29e;
+  padding: 4rpx 8rpx;
+}
+
+.reset-row { display: flex; justify-content: flex-end; padding: 0 8rpx; }
+.link {
+  font-size: 24rpx;
+  color: #a8a29e;
+  text-decoration: underline;
+}
+
+.guess-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  margin-top: 12rpx;
+}
+.empty {
+  text-align: center;
+  color: #78716c;
+  padding: 40rpx 0;
+  font-size: 26rpx;
+}
+
+.guess-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22rpx 28rpx;
+  border-radius: 14rpx;
+  border: 2rpx solid #292524;
+  font-size: 30rpx;
+}
+.guess-latest {
+  border-color: #d97706;
+  border-width: 3rpx;
+}
+.guess-word { display: flex; align-items: center; gap: 8rpx; }
+.hint-badge { font-size: 24rpx; }
+.guess-pct { font-size: 26rpx; color: #fafaf9; }
+
+.footer {
+  text-align: center;
+  color: #57534e;
+  font-size: 22rpx;
+  padding: 32rpx 0 24rpx;
+}

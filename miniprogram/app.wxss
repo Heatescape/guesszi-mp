@@ -1,0 +1,17 @@
+/* Global styles */
+page {
+  background: #0c0a09;
+  color: #fafaf9;
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+.container {
+  padding: 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  max-width: 750rpx;
+  margin: 0 auto;
+}

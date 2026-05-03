@@ -1,0 +1,14 @@
+{
+  "pages": [
+    "pages/index/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#0c0a09",
+    "navigationBarTitleText": "GuessZi 中文猜词",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#0c0a09"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

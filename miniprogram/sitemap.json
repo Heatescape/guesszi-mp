@@ -1,0 +1,9 @@
+{
+  "desc": "Mini program search visibility config (default: indexable).",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}
