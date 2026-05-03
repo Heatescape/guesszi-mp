@@ -1,0 +1,25 @@
+{
+  "name": "guesszi-mp",
+  "version": "1.1.0",
+  "description": "Semantle 风格的中文猜词游戏,微信小程序版本。语义相似度计算放服务器(Flask + bge-large-zh)。",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Heatescape/guesszi-mp.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Heatescape/guesszi-mp/issues"
+  },
+  "homepage": "https://github.com/Heatescape/guesszi-mp#readme",
+  "dependencies": {
+    "less": "^3.13.1",
+    "miniprogram-ci": "^1.9.11"
+  }
+}

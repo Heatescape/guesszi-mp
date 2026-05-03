@@ -1,6 +1,21 @@
-# GuessZi — 中文猜词(微信小程序版)
+# 猜吧你就 — 中文猜词小程序
 
-Semantle 风格的中文猜词游戏,微信小程序版本。语义相似度计算放服务器(Flask + bge-large-zh)。
+> Semantle 风格的中文猜词游戏,2026-05-03 上线微信开发版 ✅
+
+[![status](https://img.shields.io/badge/status-live%20on%20WeChat-success)](https://mp.weixin.qq.com)
+[![dict](https://img.shields.io/badge/dict-661%20words-blue)]()
+[![model](https://img.shields.io/badge/model-bge--large--zh--v1.5-orange)]()
+
+## 它是什么
+
+一个微信小程序。你输入一个中文词,系统给你一个相似度分数(0-100%)—— 越高越接近今天的谜底。无限次猜,直到 100%。卡住可点 💡 提示(每局 3 次)。
+
+**亮点:**
+- ✨ **每个用户随机谜底**(不是每天同一个)
+- 💡 **智能提示**:novelty-aware 算法,不会给你三个同类词凑数
+- 🌐 **661 词词库** 涵盖食物/数码/学校/情绪/抽象/网络流行 等 60+ 类
+- 🧠 **BAAI bge-large-zh-v1.5**(1024 dim 语义嵌入)在云端推理
+- 📱 **完整移动端 UX**,WeChat 小程序原生
 
 ## 仓库结构
 

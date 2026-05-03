@@ -1,6 +1,7 @@
 const api = require("../../utils/api.js");
 
 const STORAGE_KEY = "guesszi_state_v1";
+const MAX_HINTS_PER_GAME = 3;
 
 function todayKey() {
   const d = new Date();
@@ -41,7 +42,9 @@ Page({
     currentInput: "",
     latestId: null,
     bestPctDisplay: "0.00",
-    hintCount: 0
+    hintCount: 0,
+    hintsRemaining: 3,
+    hintsExhausted: false
   },
 
   async onLoad() {
@@ -58,9 +61,14 @@ Page({
         solved = !!saved.solved;
         dictSize = saved.dictSize || 0;
       } else {
-        const today = await api.getToday();
-        targetIndex = today.targetIndex;
-        dictSize = today.dictSize;
+        // Random target per user/session — not date-based.
+        // Falls back to /api/today for dictSize info.
+        const [randomRes, todayRes] = await Promise.all([
+          api.getRandomIndex(),
+          api.getToday()
+        ]);
+        targetIndex = randomRes.targetIndex;
+        dictSize = todayRes.dictSize;
       }
 
       // If we don't yet have dictSize cached, fetch it.
@@ -122,6 +130,27 @@ Page({
 
   async onHint() {
     if (this.data.solved || this.data.hintLoading) return;
+
+    const hintsUsed = this.data.guesses.filter(g => g.isHint).length;
+    const remaining = MAX_HINTS_PER_GAME - hintsUsed;
+    if (remaining <= 0) {
+      this.setData({ error: `本局提示已用完(每局最多 ${MAX_HINTS_PER_GAME} 次)` });
+      return;
+    }
+
+    // Confirm before consuming a hint
+    const ok = await new Promise((r) => {
+      wx.showModal({
+        title: "使用提示?",
+        content: `确认用 1 次提示?(剩余 ${remaining}/${MAX_HINTS_PER_GAME})`,
+        confirmText: "用",
+        cancelText: "不用",
+        success: (res) => r(res.confirm),
+        fail: () => r(false)
+      });
+    });
+    if (!ok) return;
+
     this.setData({ hintLoading: true, error: "" });
     try {
       const bestPct = this.data.guesses.length > 0
@@ -185,11 +214,14 @@ Page({
       ? Math.max.apply(null, this.data.guesses.map((g) => g.similarity))
       : 0;
     const hintCount = this.data.guesses.filter((g) => g.isHint).length;
+    const hintsRemaining = Math.max(0, MAX_HINTS_PER_GAME - hintCount);
 
     this.setData({
       sortedGuesses: sortedDisplay,
       bestPctDisplay: bestPct.toFixed(2),
-      hintCount
+      hintCount,
+      hintsRemaining,
+      hintsExhausted: hintsRemaining === 0
     });
   },
 

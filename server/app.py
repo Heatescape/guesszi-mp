@@ -42,6 +42,25 @@ print("Model loaded.")
 _EMBED_CACHE: dict[str, np.ndarray] = {}
 
 
+def warmup_dictionary() -> None:
+    """Embed every dictionary word once so /api/hint stays under WeChat's
+    60-second request timeout. ~661 words × ~50-100ms each = 30-60s."""
+    print(f"Pre-warming embeddings for {len(DICTIONARY)} dictionary words...")
+    import time
+    t0 = time.time()
+    # Batch encode is ~10x faster than one-by-one
+    BATCH = 64
+    for i in range(0, len(DICTIONARY), BATCH):
+        chunk = DICTIONARY[i : i + BATCH]
+        vecs = model.encode(chunk, normalize_embeddings=True, show_progress_bar=False)
+        for w, v in zip(chunk, vecs):
+            _EMBED_CACHE[w.strip()] = v
+    print(f"Warmed {len(_EMBED_CACHE)} embeddings in {time.time() - t0:.1f}s.")
+
+
+warmup_dictionary()
+
+
 def get_embedding(word: str) -> np.ndarray:
     key = word.strip()
     if key in _EMBED_CACHE:

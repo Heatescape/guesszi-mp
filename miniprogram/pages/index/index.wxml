@@ -39,13 +39,17 @@
   <button
     class="btn btn-hint"
     bindtap="onHint"
-    disabled="{{solved || hintLoading}}"
+    disabled="{{solved || hintLoading || hintsExhausted}}"
   >
-    {{hintLoading ? '💡 找提示中…' : '💡 给我一个提示'}}
+    {{hintLoading
+      ? '💡 找提示中…'
+      : hintsExhausted
+        ? '💡 提示已用完(0/3)'
+        : '💡 给我一个提示 (' + hintsRemaining + '/3)'}}
   </button>
 
   <view class="stats">
-    <text>已猜 {{guesses.length}} 次{{hintCount > 0 ? ' · 💡 ' + hintCount : ''}}</text>
+    <text>已猜 {{guesses.length}} 次 · 💡 {{hintCount}}/3</text>
     <text>最高相似度 <text class="strong mono">{{bestPctDisplay}}%</text></text>
   </view>
 
