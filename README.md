@@ -1,122 +1,145 @@
-# 猜吧你就 — 中文猜词小程序
+# GuessZi — Chinese Semantic Word Game (WeChat Mini Program)
 
-> Semantle 风格的中文猜词游戏,2026-05-03 上线微信开发版 ✅
+**[English](README.md)** &nbsp;·&nbsp; [中文](README.zh-CN.md)
+
+> Semantle-style Chinese word-guessing game. WeChat Mini Program version, dev build live since 2026-05-03 ✅
 
 [![status](https://img.shields.io/badge/status-live%20on%20WeChat-success)](https://mp.weixin.qq.com)
 [![dict](https://img.shields.io/badge/dict-661%20words-blue)]()
 [![model](https://img.shields.io/badge/model-bge--large--zh--v1.5-orange)]()
 
-## 它是什么
+## What It Is
 
-一个微信小程序。你输入一个中文词,系统给你一个相似度分数(0-100%)—— 越高越接近今天的谜底。无限次猜,直到 100%。卡住可点 💡 提示(每局 3 次)。
+A WeChat Mini Program. You type a Chinese word, the system returns a similarity score (0–100%) — the higher, the closer to today's secret answer. Unlimited guesses until 100%. Stuck? Tap 💡 hint (3 per game).
 
-**亮点:**
-- ✨ **每个用户随机谜底**(不是每天同一个)
-- 💡 **智能提示**:novelty-aware 算法,不会给你三个同类词凑数
-- 🌐 **661 词词库** 涵盖食物/数码/学校/情绪/抽象/网络流行 等 60+ 类
-- 🧠 **BAAI bge-large-zh-v1.5**(1024 dim 语义嵌入)在云端推理
-- 📱 **完整移动端 UX**,WeChat 小程序原生
+**Highlights:**
+- ✨ **Per-user random target** (not the same daily word for everyone)
+- 💡 **Smart hints** — novelty-aware algorithm avoids handing you three near-synonym candidates
+- 🌐 **661-word vocabulary** spanning 60+ categories: food, tech, school, emotions, abstract concepts, internet slang
+- 🧠 **BAAI bge-large-zh-v1.5** (1024-dim semantic embeddings) inferred server-side
+- 📱 **Full mobile UX**, native WeChat Mini Program
 
-## 仓库结构
+---
+
+## Why Two Topologies for the Same Game
+
+- [**guesszi**](https://github.com/Heatescape/guesszi) — Web version. Runs `bge-small-zh-v1.5` **in the browser** via `transformers.js` (zero backend, zero API cost).
+- **guesszi-mp** (this repo) — WeChat Mini Program. Runs `bge-large-zh-v1.5` **server-side** via Flask **because the WeChat runtime doesn't support transformers.js**.
+
+Same product, different deployment topology, decided entirely by platform constraints. The Mini Program version uses the larger model (1024-dim vs 384-dim) since server inference removes the model-size bottleneck.
+
+---
+
+## Repo Structure
 
 ```
 guesszi-mp/
-├── miniprogram/         # WeChat 小程序前端(WXML/WXSS/JS)
+├── miniprogram/         # WeChat Mini Program frontend (WXML/WXSS/JS)
 │   ├── pages/index/
-│   ├── utils/api.js     # 调后端的封装
+│   ├── utils/api.js     # backend client wrapper
 │   ├── app.js / app.json / app.wxss
-│   └── project.config.json    ← 把你的 AppID 填这里
-├── server/              # Flask 后端
+│   └── project.config.json    ← put your AppID here
+├── server/              # Flask backend
 │   ├── app.py
-│   ├── dictionary.py    # 661 词词库(从 web 版同步)
+│   ├── dictionary.py    # 661-word vocabulary (synced from web version)
 │   └── requirements.txt
 └── README.md
 ```
 
-## 启动后端(本地)
+---
+
+## Run the Backend (Local)
 
 ```bash
 cd server
 python -m venv .venv
-.venv\Scripts\activate    # Windows;Mac/Linux: source .venv/bin/activate
+.venv\Scripts\activate    # Windows;  Mac/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 python app.py             # http://0.0.0.0:5050
 ```
 
-第一次跑会下载 bge-large-zh-v1.5 模型(~1GB raw,在 Hugging Face 缓存)。
+First run downloads the bge-large-zh-v1.5 model (~1 GB raw, cached in Hugging Face).
 
-测试:
+Sanity-check:
 ```bash
 curl http://localhost:5050/api/health
 curl http://localhost:5050/api/today
 curl -X POST http://localhost:5050/api/score -H "Content-Type: application/json" -d '{"guess": "苹果", "targetIndex": 5}'
 ```
 
-## 把后端公开(开发测试用)
+---
 
-微信小程序不能调 localhost,但可以调 HTTPS 域名。开发时用 Cloudflare Tunnel:
+## Expose the Backend (for Dev Testing)
+
+WeChat Mini Programs cannot call `localhost`, but they can call any HTTPS domain. For development, use Cloudflare Tunnel:
 
 ```bash
-# 在另一个终端
+# in another terminal
 cloudflared tunnel --url http://localhost:5050
 ```
 
-得到 `https://xxx-yyy.trycloudflare.com` URL。
+You get a `https://xxx-yyy.trycloudflare.com` URL — paste it as `apiBase` in `miniprogram/app.js`.
 
-更新 `miniprogram/app.js` 的 `apiBase` 字段为这个 URL。
+---
 
-## 微信小程序前端(开发模式)
+## Mini Program Frontend (Dev Mode)
 
-### 1. 注册微信小程序账号
+### 1. Register a WeChat Mini Program account
 
-去 https://mp.weixin.qq.com → 注册 → 账号类型选「小程序」→ 个人主体即可。
+Go to https://mp.weixin.qq.com → register → choose 「小程序」(Mini Program) account type → personal entity is fine.
 
-注册完成后:登录 → 开发管理 → 开发设置 → 复制 **AppID**(格式 `wx1234abcd...`)。
+After registration: log in → 开发管理 → 开发设置 → copy your **AppID** (format `wx1234abcd...`).
 
-把 AppID 填进 `miniprogram/project.config.json` 的 `appid` 字段(替换 `REPLACE_WITH_YOUR_WECHAT_MP_APPID`)。
+Put the AppID into `miniprogram/project.config.json` (replace `REPLACE_WITH_YOUR_WECHAT_MP_APPID`).
 
-### 2. 装微信开发者工具
+### 2. Install WeChat Developer Tools
 
-下载 https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html
+Download from https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html
 
-### 3. 导入项目
+### 3. Import the project
 
-- 打开微信开发者工具 → 「+」 → 导入项目
-- 项目目录:本仓库 `miniprogram/` 子目录
-- AppID 应自动从 `project.config.json` 读取
-- 点确认进入
+- Open WeChat Developer Tools → 「+」 → Import Project
+- Project directory: the `miniprogram/` subfolder of this repo
+- AppID auto-loads from `project.config.json`
+- Confirm
 
-### 4. 关闭域名校验(开发模式)
+### 4. Disable domain validation (dev mode only)
 
-工具内 → 详情 → 本地设置 → 勾选:
-- ✅ 不校验合法域名、web-view(业务域名)、TLS 版本以及 HTTPS 证书
+In the tool → 详情 → 本地设置 → tick:
+- ✅ 不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书 (do not validate domains/TLS)
 
-这样开发时就能调任意 HTTPS 后端(包括 cloudflared 临时域名)。
+This lets dev mode hit any HTTPS backend (including the Cloudflare tunnel URL above).
 
-### 5. 运行
+### 5. Run
 
-工具内点「编译」即可。模拟器里玩 GuessZi。
+Click 「编译」(Compile) in the tool. Play GuessZi in the simulator.
 
-### 6. 真机调试
+### 6. Real-device debugging
 
-工具内点「真机调试」 → 用微信扫码 → 你的手机上玩(仍是开发模式)。
+Click 「真机调试」(Device Debug) → scan QR with WeChat → play on your phone (still dev mode).
 
-## 上线流程(将来,不急)
+---
 
-要发布给所有人玩,需要:
+## Production Release (later, not urgent)
 
-1. **后端域名要 ICP 备案**(腾讯云 / 阿里云有引导,7-20 天)
-2. **小程序后台配置「服务器域名」白名单**(mp.weixin.qq.com → 开发设置 → 服务器域名)
-3. **代码提交审核**(微信开发者工具内 → 上传代码 → 提交审核)
-4. **类目选择**:工具类 → 实用工具(GuessZi 不算 GenAI,不需要 AIGC 标识)
+To publish for all users, you need:
 
-## 技术细节
+1. **ICP filing for the backend domain** — Tencent Cloud / Aliyun have step-by-step guides; takes 7–20 days
+2. **Configure 「服务器域名」 whitelist in MP backend** (mp.weixin.qq.com → 开发设置 → 服务器域名)
+3. **Submit code for review** (WeChat Developer Tools → 上传代码 → 提交审核)
+4. **Choose category**: 工具类 → 实用工具 (utility tools — GuessZi isn't classified as GenAI, no AIGC tag needed)
 
-- 后端用 BAAI/bge-large-zh-v1.5(1024 dim normalized)
-- 相似度映射:sigmoid(cos, center=0.55, k=10),与 web 版一致
-- 提示算法:novelty-aware,优先返回与已有猜测语义距离远的候选
-- 词库 661 词,与 web 版同步(`server/dictionary.py`)
+---
 
-## 由 Friday 构建
+## Technical Details
 
-Tony 2026-05-03 让 Friday 把 web 版改造成微信小程序。**Friday 写完所有代码 + 项目结构,Tony 只需要做账号/AppID/上线那几步。**
+- Server uses BAAI/bge-large-zh-v1.5 (1024-dim, L2-normalized output)
+- Similarity mapping: sigmoid(cos, center=0.55, k=10) — identical to the web version
+- Hint algorithm: novelty-aware, prioritises candidates semantically distant from prior guesses
+- 661-word vocabulary kept in sync with the web version (`server/dictionary.py`)
+
+---
+
+## Built By
+
+Built by Friday for [Heatescape](https://github.com/Heatescape) on 2026-05-03 — Tony asked Friday to port the web version to WeChat Mini Program. **Friday wrote all the code + project structure, Tony only handles the WeChat account / AppID / submission steps.**
